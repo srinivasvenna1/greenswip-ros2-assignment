@@ -1,0 +1,21 @@
+samples 503
+duration 18.017
+video_end_offset 0.829
+linear_min 0.000000 linear_max 0.500000
+angular_min -0.416667 angular_max 0.416667 max_abs 0.416667
+all_finite True
+limit_linear_ok True
+limit_angular_ok True
+angular_exact_zero_count 237 (47.1%)
+max_abs_delta_linear_before_end 0.013955
+max_abs_delta_angular_before_end 0.189808
+left_start: t=[-0.829,2.838] n=85 lin_mean=0.4024 ang_mean=0.3345 ang_min=0.1147 ang_max=0.4167 zero_frac=0.000 mid_zero_frac=0.000
+center_start: t=[2.838,6.904] n=122 lin_mean=0.4995 ang_mean=0.0000 ang_min=0.0000 ang_max=0.0000 zero_frac=1.000 mid_zero_frac=1.000
+right_turn: t=[6.904,10.504] n=108 lin_mean=0.2746 ang_mean=-0.3832 ang_min=-0.4167 ang_max=-0.0278 zero_frac=0.000 mid_zero_frac=0.000
+left_end: t=[10.604,13.038] n=73 lin_mean=0.3857 ang_mean=0.3089 ang_min=0.0299 ang_max=0.4167 zero_frac=0.000 mid_zero_frac=0.000
+center_end: t=[13.038,14.171] n=33 lin_mean=0.4986 ang_mean=0.0000 ang_min=0.0000 ang_max=0.0000 zero_frac=1.000 mid_zero_frac=1.000
+after_video_all_zero True
+last_nonzero_time 14.1710
+first_zero_after_end_time 14.2006
+right_turn_ang_min_time 8.5013
+left_turn_ang_max_time 0.5685

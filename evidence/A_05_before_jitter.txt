@@ -1,0 +1,7 @@
+samples 301
+mean_dt 0.033334 rate 30.000
+max_abs_step_x 0.037538 max_abs_step_y 0.020328
+rms_second_diff_x 0.033845 rms_second_diff_y 0.012161
+max_abs_second_diff 0.055108
+yaw_total_change -0.001161 yaw_range 0.009969
+yaw_rate_mean -0.412149 yaw_rate_std 0.728917

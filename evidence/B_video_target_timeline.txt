@@ -1,0 +1,15 @@
+fps 30.0
+frame time error label
+frame 0 time 0.000 error -0.5613 label left
+interval left 0.000 3.667
+frame 110 time 3.667 error -0.0482 label center
+interval center 3.667 7.733
+frame 232 time 7.733 error 0.0619 label right
+interval right 7.733 11.333
+frame 340 time 11.333 error 0.0281 label center
+interval center 11.333 11.433
+frame 343 time 11.433 error -0.0664 label left
+interval left 11.433 13.867
+frame 416 time 13.867 error -0.0499 label center
+interval center 13.867 15.000
+frames 450

@@ -1,0 +1,16 @@
+# Environment captured 2026-12-04T18:13:07+05:30
+Description:	Ubuntu 24.04.5 LTS
+ROS_DISTRO=jazzy
+Python 3.12.3
+--- package versions ---
+Package: ros-jazzy-robot-localization
+Version: 3.8.4-1noble.20261105.105419
+Package: ros-jazzy-navigation2
+Version: 1.3.14-1noble.20261109.092756
+Package: ros-jazzy-nav2-smac-planner
+Version: 1.3.14-1noble.20261109.090634
+Package: ros-jazzy-nav2-regulated-pure-pursuit-controller
+Version: 1.3.14-1noble.20261109.090520
+Package: ros-jazzy-nav2-simple-commander
+Version: 1.3.14-1noble.20261105.135701
+opencv 4.6.0

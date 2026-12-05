@@ -1,0 +1,5 @@
+[INFO] [1796400287.876704188] [mock_nav2_server]: Active Planner: nav2_smac_planner::SmacPlannerHybrid
+[INFO] [1796400287.877120152] [mock_nav2_server]: Active Controller: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[INFO] [1796400287.877328212] [mock_nav2_server]: Active Footprint: [[0.4, 0.3], [0.4, -0.3], [-0.4, -0.3], [-0.4, 0.3]]
+[INFO] [1796400290.507085032] [mock_nav2_server]: Accepted 3 waypoints.
+[WARN] [1796400291.967439842] [mock_nav2_server]: GOAL CANCELED — RECOVERY TRIGGERED!

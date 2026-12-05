@@ -1,0 +1,2 @@
+[INFO] [1796399707.265678332] [vision_control_node]: vision_control ready: video=/home/srinivas/greenswip-ros2-assignment/module_b_vision_control/sample_path.mp4 max_lin=0.500 max_ang=0.800 effective_max_ang=0.417 deadband=0.050 alpha=0.30 watchdog=0.30s
+[INFO] [1796399722.292517827] [vision_control_node]: Video ended: publishing zero Twist and stopping frame timer.

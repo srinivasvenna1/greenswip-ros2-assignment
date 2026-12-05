@@ -1,0 +1,3 @@
+[INFO] [1796400240.514424634] [waypoint_commander]: Sending 3 waypoints: [(1.0, 0.0, 0.0), (2.0, 1.0, 1.5707963267948966), (3.0, 0.0, 0.0)]
+[INFO] [1796400240.765541078] [waypoint_commander]: Following 3 goals....
+[INFO] [1796400248.324351208] [waypoint_commander]: Mission succeeded: all 3 waypoints reached.

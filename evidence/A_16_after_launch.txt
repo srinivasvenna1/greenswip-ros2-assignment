@@ -1,0 +1,9 @@
+[INFO] [launch]: All log files can be found below /home/srinivas/.ros/log/2026-12-04-21-14-28-755426-srinivas-121754
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [python3-1]: process started with pid [121769]
+[INFO] [static_transform_publisher-2]: process started with pid [121770]
+[INFO] [ekf_node-3]: process started with pid [121771]
+[static_transform_publisher-2] [INFO] [1796399068.818872541] [imu_link_static_tf]: Spinning until stopped - publishing transform
+[static_transform_publisher-2] translation: ('0.000000', '0.000000', '0.000000')
+[static_transform_publisher-2] rotation: ('0.000000', '0.000000', '0.000000', '1.000000')
+[static_transform_publisher-2] from 'base_link' to 'imu_link'

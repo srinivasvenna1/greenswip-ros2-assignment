@@ -1,0 +1,261 @@
+header:
+  stamp:
+    sec: 1796399107
+    nanosec: 625116521
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+- level: "\0"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: ''
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '103'
+  - key: Events since startup
+    value: '769'
+  - key: Duration of window (s)
+    value: '5.150120'
+  - key: Actual frequency (Hz)
+    value: '19.999535'
+  - key: Minimum acceptable frequency (Hz)
+    value: '16.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '24.200000'
+---
+header:
+  stamp:
+    sec: 1796399107
+    nanosec: 820842385
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+- level: "\0"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: ''
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '100'
+  - key: Events since startup
+    value: '772'
+  - key: Duration of window (s)
+    value: '5.000062'
+  - key: Actual frequency (Hz)
+    value: '19.999754'
+  - key: Minimum acceptable frequency (Hz)
+    value: '16.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '24.200000'
+---
+header:
+  stamp:
+    sec: 1796399108
+    nanosec: 675005141
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+- level: "\0"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: ''
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '103'
+  - key: Events since startup
+    value: '790'
+  - key: Duration of window (s)
+    value: '5.149965'
+  - key: Actual frequency (Hz)
+    value: '20.000138'
+  - key: Minimum acceptable frequency (Hz)
+    value: '16.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '24.200000'
+---
+header:
+  stamp:
+    sec: 1796399108
+    nanosec: 820777084
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+- level: "\0"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: ''
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '100'
+  - key: Events since startup
+    value: '792'
+  - key: Duration of window (s)
+    value: '5.000024'
+  - key: Actual frequency (Hz)
+    value: '19.999906'
+  - key: Minimum acceptable frequency (Hz)
+    value: '16.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '24.200000'
+---
+header:
+  stamp:
+    sec: 1796399109
+    nanosec: 675037060
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+- level: "\0"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: ''
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '103'
+  - key: Events since startup
+    value: '810'
+  - key: Duration of window (s)
+    value: '5.149865'
+  - key: Actual frequency (Hz)
+    value: '20.000526'
+  - key: Minimum acceptable frequency (Hz)
+    value: '16.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '24.200000'
+---
+header:
+  stamp:
+    sec: 1796399109
+    nanosec: 820757690
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+- level: "\0"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: ''
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '100'
+  - key: Events since startup
+    value: '812'
+  - key: Duration of window (s)
+    value: '4.999851'
+  - key: Actual frequency (Hz)
+    value: '20.000594'
+  - key: Minimum acceptable frequency (Hz)
+    value: '16.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '24.200000'
+---
+header:
+  stamp:
+    sec: 1796399110
+    nanosec: 675189664
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+- level: "\0"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: ''
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '103'
+  - key: Events since startup
+    value: '830'
+  - key: Duration of window (s)
+    value: '5.150028'
+  - key: Actual frequency (Hz)
+    value: '19.999892'
+  - key: Minimum acceptable frequency (Hz)
+    value: '16.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '24.200000'
+---
+header:
+  stamp:
+    sec: 1796399110
+    nanosec: 820895221
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+- level: "\0"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: ''
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '100'
+  - key: Events since startup
+    value: '832'
+  - key: Duration of window (s)
+    value: '4.999890'
+  - key: Actual frequency (Hz)
+    value: '20.000441'
+  - key: Minimum acceptable frequency (Hz)
+    value: '16.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '24.200000'
+---
+header:
+  stamp:
+    sec: 1796399111
+    nanosec: 725175213
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+- level: "\0"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: ''
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '103'
+  - key: Events since startup
+    value: '851'
+  - key: Duration of window (s)
+    value: '5.149991'
+  - key: Actual frequency (Hz)
+    value: '20.000035'
+  - key: Minimum acceptable frequency (Hz)
+    value: '16.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '24.200000'
+---

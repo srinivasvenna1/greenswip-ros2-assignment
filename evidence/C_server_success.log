@@ -1,0 +1,7 @@
+[INFO] [1796400238.296396047] [mock_nav2_server]: Active Planner: nav2_smac_planner::SmacPlannerHybrid
+[INFO] [1796400238.296656775] [mock_nav2_server]: Active Controller: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[INFO] [1796400238.296850027] [mock_nav2_server]: Active Footprint: [[0.4, 0.3], [0.4, -0.3], [-0.4, -0.3], [-0.4, 0.3]]
+[INFO] [1796400240.768748530] [mock_nav2_server]: Accepted 3 waypoints.
+[INFO] [1796400243.284735205] [mock_nav2_server]: Reached waypoint 1
+[INFO] [1796400245.801406800] [mock_nav2_server]: Reached waypoint 2
+[INFO] [1796400248.320762287] [mock_nav2_server]: Reached waypoint 3

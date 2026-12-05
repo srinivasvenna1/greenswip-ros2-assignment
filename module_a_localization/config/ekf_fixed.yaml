@@ -1,0 +1,40 @@
+# CHANGED FROM ORIGINAL (original/ekf_buggy.yaml):
+#   frequency 30.0 -> 20.0          (match the 20 Hz sensor rate)
+#   sensor_timeout 0.01 -> 0.1      (was shorter than the 50 ms sensor period,
+#                                    causing repeated timeouts and jumps)
+#   print_diagnostics added         (expose filter health on /diagnostics)
+#   odom0_config: now fuses x, y only. The wheel odom orientation is an
+#     invalid all-zero quaternion, so fusing odom yaw pinned heading at zero.
+#   imu0_config: now fuses vyaw only. IMU orientation is not fused; yaw rate
+#     drives the heading estimate.
+ekf_filter_node:
+  ros__parameters:
+    frequency: 20.0
+    sensor_timeout: 0.1
+    two_d_mode: true
+    publish_tf: true
+    # CHANGED FROM ORIGINAL: new line.
+    print_diagnostics: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    odom0: /wheel/odom
+    # CHANGED FROM ORIGINAL: was [x, x, -, -, -, yaw, x, y, -, -, -, yaw, ...].
+    # Fuse pose x, y only; drop odom yaw and all twist/accel fields.
+    odom0_config: [true,  true,  false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+
+    imu0: /imu/data
+    # CHANGED FROM ORIGINAL: last field was true (fused orientation/roll).
+    # Now fuses vyaw only (position 12), keeping orientation out of the fusion.
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]

@@ -1,0 +1,5 @@
+[INFO] [1796400290.003593701] [waypoint_commander]: Sending 3 waypoints: [(1.0, 0.0, 0.0), (2.0, 1.0, 1.5707963267948966), (3.0, 0.0, 0.0)]
+[INFO] [1796400290.504792894] [waypoint_commander]: Following 3 goals....
+[WARN] [1796400291.866122227] [waypoint_commander]: /pause_nav received: requesting cancellation of the waypoint task.
+[INFO] [1796400291.966387794] [waypoint_commander]: Canceling current task.
+[WARN] [1796400292.020151495] [waypoint_commander]: Mission canceled by /pause_nav.

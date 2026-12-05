@@ -1,0 +1,3 @@
+[INFO] [1796399774.275657242] [vision_control_node]: vision_control ready: video=/home/srinivas/greenswip-ros2-assignment/module_b_vision_control/sample_path.mp4 max_lin=0.500 max_ang=0.800 effective_max_ang=0.417 deadband=0.050 alpha=0.30 watchdog=0.30s
+[WARN] [1796399777.154191199] [vision_control_node]: Manual override ON: publishing zero Twist.
+[INFO] [1796399780.211977366] [vision_control_node]: Manual override OFF: autonomy resumed.

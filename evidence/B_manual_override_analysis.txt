@@ -1,0 +1,8 @@
+on_event_time 2.0023
+off_event_time 5.0022
+first_zero_after_on 2.0039 latency 0.0016
+all_zero_during_override True
+during_samples 151
+first_nonzero_after_off 5.0637 latency 0.0615
+pre_on_max_linear 0.4389 pre_on_max_abs_angular 0.4167
+post_off_max_linear 0.5000 post_off_max_abs_angular 0.2361
