@@ -1,0 +1,172 @@
+ROS 2 AUTONOMY ASSIGNMENT - UNEDITED VIDEO DEMONSTRATION PLAN (2-3 MINUTES)
+===========================================================================
+
+Recording rules
+---------------
+- One continuous screen recording, no cuts, microphone ON.
+- Show the terminal commands as you type them and the RViz2 window.
+- Keep all three modules in the same recording.
+- Upload to Google Drive with viewer access and put the link in the submission.
+- Evidence files referenced below are in evidence/ with the same numbered names.
+
+Pre-flight (before you start recording)
+---------------------------------------
+  source /opt/ros/jazzy/setup.bash
+  cd /home/srinivas/ros2_assignment
+
+Suggested layout: terminal on the left, RViz2 on the right.
+
+
+0:00 - 0:15  Intro (spoken)
+---------------------------
+"ROS 2 Jazzy assignment. I will demo Module A, B, and C, then explain the
+tuning logic and code structure. The original files are kept in original/; my
+finished code is in module_a_localization, module_b_vision_control, and
+module_c_nav2."
+
+
+0:15 - 0:55  Module A - EKF localization
+---------------------------------------
+Commands:
+  ros2 launch module_a_localization/launch/localization.launch.py
+
+Then in a second terminal:
+  ros2 topic hz /odometry/filtered
+  ros2 run tf2_tools view_frames
+  rviz2 -d module_a_localization/rviz/localization.rviz
+
+Show / narrate:
+- /odometry/filtered is steady at about 20 Hz (evidence/A_02_after_hz.txt).
+- TF tree contains odom -> base_footprint -> base_link -> imu_link
+  (evidence/A_10_after_view_frames.txt and .pdf).
+- In RViz2 the odometry/TF moves smoothly and the heading turns at ~0.2 rad/s.
+- No warnings; diagnostics are OK (evidence/A_15_after_diagnostics.txt).
+
+Say why the original was broken: sensor_timeout 0.01 was shorter than the
+50 ms sensor period, the wheel odometry yaw was an invalid zero quaternion,
+and imu_link did not exist. The fixed config is config/ekf_fixed.yaml and the
+launch file adds the missing static base_link -> imu_link transform.
+
+
+0:55 - 1:45  Module B - vision control
+--------------------------------------
+Commands:
+  cd module_b_vision_control
+  python3 vision_control.py
+
+In a second terminal:
+  ros2 topic echo /cmd_vel
+  ros2 topic pub --once /manual_override std_msgs/msg/Bool "{data: true}"
+  ros2 topic pub --once /manual_override std_msgs/msg/Bool "{data: false}"
+
+Show / narrate:
+- /cmd_vel responds to sample_path.mp4: linear max 0.5 m/s, angular max
+  0.4167 rad/s (limited by the 1.2 m minimum turning radius).
+- Target on the right produces negative angular.z, target on the left produces
+  positive angular.z; centred |error| < 0.05 gives exactly 0.0 angular.z.
+- Publish /manual_override True live: /cmd_vel immediately becomes exactly 0.0
+  (evidence/B_manual_override_analysis.txt).
+- Publish False to resume.
+- Start the video with no override and let it end: /cmd_vel goes to 0.0 within
+  the 0.5 s watchdog requirement (evidence/B_video_analysis.txt,
+  evidence/B_watchdog_analysis.txt).
+
+Say the controller uses a green HSV mask, normalized horizontal error,
+proportional steering, deadband, low-pass smoothing, turn slowdown, velocity
+and yaw clamps, a manual-override subscriber, a separate 20 Hz watchdog timer,
+and a MultiThreadedExecutor with separate callback groups.
+
+
+1:45 - 2:35  Module C - Nav2 configuration and waypoint mission
+---------------------------------------------------------------
+Terminal 1:
+  cd module_c_nav2
+  python3 mock_nav2_server.py --ros-args \
+    -p params_file:="$PWD/config/nav2_params.yaml"
+
+Terminal 2:
+  python3 nav2_commander_task.py
+
+Visualization (Terminal 3):
+  ros2 run tf2_ros static_transform_publisher \
+    --x 0 --y 0 --z 0 --frame-id map --child-frame-id base_link
+  rviz2 -d module_c_nav2/rviz/footprint.rviz
+
+Show / narrate:
+- Server prints the active planner (SmacPlannerHybrid), controller
+  (RegulatedPurePursuitController), and the 0.8 m x 0.6 m rectangular footprint.
+- RViz2 shows the rectangular footprint moving toward the 3 waypoints
+  (evidence/C_footprint_rviz.png, evidence/C_server_success.log).
+- Publish /pause_nav True live:
+    ros2 topic pub --once /pause_nav std_msgs/msg/Bool "{data: true}"
+  The task is cancelled immediately (about 0.1-0.15 s) and no further
+  waypoints are reached (evidence/C_server_pause.log,
+  evidence/C_commander_pause.log).
+
+Say the controller uses no rotate-in-place and no reversing, the planner is
+forward-only Dubin with a 1.2 m minimum turning radius, and the footprint
+replaces robot_radius in both local and global costmaps.
+
+
+2:35 - 3:00  Tuning logic and code structure (spoken summary)
+-------------------------------------------------------------
+- Module A: ekf_fixed.yaml fuses wheel pose x,y only and IMU vyaw only, with
+  frequency 20 Hz and sensor_timeout 0.1. Launch adds imu_link TF.
+- Module B: vision_control.py parameterizes every gain; steering sign,
+  deadband, smoothing, turn slowdown and clamps; override and watchdog are
+  independent timers.
+- Module C: nav2_params.yaml selects RPP + Smac Hybrid + footprint;
+  nav2_commander_task.py sends 3 waypoints and cancels on /pause_nav from the
+  main thread; mock_nav2_server.py uses a timer-based await instead of blocking
+  time.sleep.
+- Full mistakes, failed hypotheses and measurements are in DEBUG_LOG.md.
+
+
+DEBUG & PROMPT LOG (summary; full detail in DEBUG_LOG.md)
+=========================================================
+
+AI tool used
+------------
+- opencode CLI with model opencode/deepseek-v4.1-flash-free.
+
+Initial prompts (paraphrased)
+-----------------------------
+1. "Analyze this ROS 2 Jazzy assignment repo. The originals are in original/.
+   Diagnose Module A EKF problems, complete Module B vision control, and finish
+   Module C Nav2 config and waypoint commander."
+2. "Capture before/after evidence for each module and explain root causes."
+3. "Add comments marking every change from the original files."
+
+Specific AI mistakes / hallucinations (and fixes)
+-------------------------------------------------
+1. Wrong async fix in mock_nav2_server.py: suggested await asyncio.sleep(0.1);
+   rclpy's executor steps coroutines manually and has no asyncio loop, so it
+   raised "RuntimeError: no running event loop". Fixed by awaiting an
+   rclpy.task.Future completed by a one-shot timer.
+2. pkill -f robot_localization/ekf_node matched the invoking shell and killed
+   it. Fixed by using bracket patterns such as pgrep -f
+   '[/]opt/ros/jazzy/lib/robot_localization/ekf_node'.
+3. Wrong sensor_timeout assumption: a smaller timeout was assumed more
+   responsive; it actually caused timeouts between 50 ms sensor messages.
+   Fixed with sensor_timeout 0.1 and frequency 20 Hz.
+4. Fused invalid wheel-odom yaw (all-zero quaternion), which pinned heading at
+   zero. Fixed by fusing wheel pose x,y only.
+5. Missed missing imu_link transform; yaw rate was ~0.11 rad/s instead of 0.2.
+   Fixed with a static base_link -> imu_link transform.
+6. Watchdog timeout 0.4 s was too close to the 0.5 s requirement. Reduced to
+   0.3 s (measured ~0.33 s).
+7. Stale timestamp caused a false watchdog warning after override released.
+   Fixed by resetting last_frame_time_ns when override turns off.
+8. SIGINT shutdown race produced rclpy tracebacks. Fixed by only shutting down
+   when rclpy.ok() and handling shutdown in a finally block.
+
+How the errors were isolated and verified
+-----------------------------------------
+- Read raw topic dumps and message fields, not just message types.
+- Compared the TF tree with ros2 run tf2_tools view_frames before and after.
+- Measured quantitative metrics: output rate, second-difference jitter RMS,
+  total yaw change, mean yaw rate, watchdog/override latency.
+- Checked installed Jazzy headers for Nav2 parameter names before setting them.
+- Ran the success path and the /pause_nav cancel path and saved raw logs.
+- Kept original/ untouched; all before/after evidence is in evidence/ with
+  numbered names so each before file is followed by its after file.

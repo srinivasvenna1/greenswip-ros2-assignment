@@ -16,24 +16,43 @@ raw evidence is in `evidence/`.
 ## Repository layout
 
 ```
-module_a_localization/
-  config/ekf_buggy.yaml          original broken EKF config
-  config/ekf_fixed.yaml          fixed EKF config
-  launch/localization.launch.py  mock sensors + imu_link TF + EKF
-  rviz/localization.rviz         TF and odometry visualization
-  mock_sensors.py                provided 20 Hz wheel odom + IMU simulator
-module_b_vision_control/
-  vision_control.py              complete vision controller
-  sample_path.mp4                15 s, 640x480, 30 fps test clip
-module_c_nav2/
-  config/nav2_params.yaml        RPP + Smac Hybrid + footprint
-  nav2_commander_task.py         3-waypoint mission + /pause_nav abort
-  mock_nav2_server.py            provided mock server (async sleep fixed)
-  rviz/footprint.rviz            footprint, pose, waypoint visualization
-scripts/run_logged.sh            raw-output capture helper
-evidence/                        before/after logs, topic dumps, screenshots
-DEBUG_LOG.md                     Debug & Prompt Log and verification
-VIDEO_DEMONSTRATION.txt          recording script for the 2-3 minute demo
+ros2_assignment/
+├── README.md
+├── DEBUG_LOG.md                        Debug & Prompt Log + verification
+├── VIDEO_DEMONSTRATION.txt             recording script for the 2-3 min demo
+├── original/                           unmodified starter files
+├── module_a_localization/
+│   ├── config/
+│   │   ├── ekf_buggy.yaml              original broken EKF config
+│   │   └── ekf_fixed.yaml              fixed EKF config
+│   ├── launch/
+│   │   └── localization.launch.py      mock sensors + imu_link TF + EKF
+│   ├── rviz/
+│   │   └── localization.rviz           TF and odometry visualization
+│   └── mock_sensors.py                 provided 20 Hz odom + IMU simulator
+├── module_b_vision_control/
+│   ├── vision_control.py               complete vision controller
+│   └── sample_path.mp4                 15 s, 640x480, 30 fps test clip
+├── module_c_nav2/
+│   ├── config/
+│   │   └── nav2_params.yaml            RPP + Smac Hybrid + footprint
+│   ├── nav2_commander_task.py          3-waypoint mission + /pause_nav
+│   ├── mock_nav2_server.py             provided mock server (async fixed)
+│   └── rviz/
+│       └── footprint.rviz              footprint, pose, waypoint view
+├── scripts/
+│   ├── run_logged.sh                   raw-output capture helper
+│   ├── live_plot_cmd_vel.py            live /cmd_vel graph while running
+│   └── plot_cmd_vel_evidence.py        replot the recorded Module B logs
+└── evidence/
+    ├── A_01_before_hz.txt ... A_18_after_tf_extra.pdf   Module A raw logs
+    ├── A_09_before_view_frames.png / A_10_after_view_frames.png  TF trees
+    ├── A_17_localization_rviz.png      Module A RViz2 screenshot
+    ├── B_live_video_cmd_vel.png        Module B live recorded graph
+    ├── B_live_manual_override.png      Module B live override graph
+    ├── B_*.txt / B_*.log               Module B raw logs
+    ├── C_*.log / C_*.txt               Module C raw logs
+    └── C_footprint_rviz.png            Module C RViz2 screenshot
 ```
 
 ---
@@ -159,20 +178,48 @@ ros2 topic pub --once /manual_override std_msgs/msg/Bool "{data: false}"
 
 ### Evidence
 
-`/cmd_vel` while tracking `sample_path.mp4` (derived from
-`B_video_cmd_vel.txt`):
+Live-recorded `/cmd_vel` while the node tracks `sample_path.mp4` (the command
+reaches the 0.5 m/s and 0.4167 rad/s limits, then falls to zero at video end):
 
-![Module B cmd_vel](evidence/B_video_cmd_vel.png)
+![Module B live cmd_vel](evidence/B_live_video_cmd_vel.png)
 
-Manual override: exact zero for the full override window (derived from
-`B_manual_override.txt`):
+Live-recorded manual override: after `/manual_override True` (red line) the
+command is exactly zero until `False` (green line):
 
-![Module B manual override](evidence/B_manual_override_timeline.png)
+![Module B live manual override](evidence/B_live_manual_override.png)
 
-Raw files: `B_video_cmd_vel.txt`, `B_video_analysis.txt`,
-`B_video_target_timeline.txt`, `B_video_run.log`, `B_manual_override.txt`,
-`B_manual_override_analysis.txt`, `B_manual_override_run.log`,
-`B_watchdog_test.txt`, `B_watchdog_analysis.txt`.
+Raw files: `B_live_video_cmd_vel.png`/`.txt`,
+`B_live_manual_override.png`/`.txt`, `B_video_cmd_vel.txt`,
+`B_video_analysis.txt`, `B_video_target_timeline.txt`, `B_video_run.log`,
+`B_manual_override.txt`, `B_manual_override_analysis.txt`,
+`B_manual_override_run.log`, `B_watchdog_test.txt`, `B_watchdog_analysis.txt`.
+
+### How these graphs were recorded
+
+With `vision_control.py` running in another terminal, the live recorder was run
+headless. For the tracking graph:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+python3 scripts/live_plot_cmd_vel.py --no-show --duration 17 \
+  --out evidence/B_live_video_cmd_vel.png
+```
+
+For the override graph, the same recorder was run while publishing an override:
+
+```bash
+python3 scripts/live_plot_cmd_vel.py --no-show --duration 12 \
+  --out evidence/B_live_manual_override.png
+# in another terminal, during the recording:
+ros2 topic pub --once /manual_override std_msgs/msg/Bool "{data: true}"
+# ~5 s later:
+ros2 topic pub --once /manual_override std_msgs/msg/Bool "{data: false}"
+```
+
+Drop `--no-show` to watch the graph update in real time; it draws a vertical
+line at each `/manual_override` event (red = ON, green = OFF) and saves the PNG
+plus a matching `.txt` CSV. The older log-derived plots can be rebuilt with
+`python3 scripts/plot_cmd_vel_evidence.py`.
 
 ---
 
