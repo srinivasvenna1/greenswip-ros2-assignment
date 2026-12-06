@@ -29,13 +29,13 @@ outputs are in `evidence/`; the unmodified starter files are in `original/`.
 |---|---|---|
 | `await asyncio.sleep(0.1)` in `mock_nav2_server.py` | rclpy steps coroutines manually with no asyncio loop: `RuntimeError: no running event loop` | Await an `rclpy.task.Future` completed by a one-shot timer |
 | `pkill -f robot_localization/ekf_node` | Pattern matched the invoking shell and killed it | Bracket pattern: `pgrep -f '[/]opt/ros/jazzy/lib/robot_localization/ekf_node'` |
-| Assumed smaller `sensor_timeout` is better | 0.01 s < 50 ms sensor period caused timeouts and 30 Hz jittery output | `sensor_timeout: 0.1`, `frequency: 20.0` |
+| Assumed smaller `sensor_timeout` is better | 0.01 s was below the 50 ms sensor period (unsafe for this rate); 30 Hz also exceeded the 20 Hz sensor rate | `sensor_timeout: 0.1`, `frequency: 20.0` |
 | Fused wheel-odom yaw | `/wheel/odom` orientation is an all-zero quaternion, pinning heading at 0 | Fuse wheel `x, y` only; fuse IMU `vyaw` only |
-| Missed missing `imu_link` TF | IMU yaw rate could not be transformed; yaw rate ~0.11 rad/s instead of 0.2 | Static `base_link -> imu_link` in the launch file |
+| Missed missing `imu_link` TF | IMU `vyaw = 0.2 rad/s` could not be transformed into the filter frame; heading stayed stuck (yaw change -0.001161 rad over 10 s) | Static `base_link -> imu_link` in the launch file |
 | First watchdog timeout 0.4 s | Measured zero latency ~0.44 s, too close to the 0.5 s limit | Reduced to 0.3 s (measured ~0.33 s) |
 | Stale `last_frame_time_ns` after override | False "no frame for 3.03 s" warning on resume | Reset the timestamp when override turns off |
 | Unlocked SIGINT shutdown | `failed to initialize wait set` / `rcl_shutdown already called` tracebacks | Shut down in `finally`, only when `rclpy.ok()` |
-| Expected zero-covariance/TF warnings from the broken EKF | Those warning paths are disabled/commented out in robot_localization 3.8.4 | Diagnosed quantitatively (jitter, yaw, TF tree, diagnostics) |
+| Expected zero-covariance/TF warnings from the broken EKF | This Jazzy build emitted no WARN lines for the buggy config, even with `print_diagnostics: true` (re-verified with the original config) | Diagnosed quantitatively (jitter, yaw, TF tree, diagnostics) |
 | Fixed video-time windows in the first Module B analysis | Recorder started ~0.8 s after the node, so intervals were misaligned | Derive the offset from the last non-zero command |
 
 ## 4. How were runtime errors systematically isolated and fixes verified?
@@ -86,6 +86,7 @@ outputs are in `evidence/`; the unmodified starter files are in `original/`.
 | Module | Check | Result |
 |---|---|---|
 | A | `/odometry/filtered` rate | 20 Hz after (30 Hz before) |
+| A | Terminal warning text before fix | none emitted by this Jazzy build, even with `print_diagnostics: true` |
 | A | Jitter RMS 2nd diff x / y | 0.000162 / 0.000143 after |
 | A | Yaw change over 10 s | 1.999997 rad after (stuck before) |
 | A | TF tree / diagnostics | complete / all OK |
@@ -106,8 +107,9 @@ Each before file is immediately followed by its matching after file:
 - Position: `A_07_before_position.txt` / `A_08_after_position.txt`
 - TF: `A_09_before_view_frames.txt|.pdf` / `A_10_after_view_frames.txt|.pdf`
 - Wheel odom: `A_11_before_wheel_odom.txt` / `A_12_after_wheel_odom.txt`
-- Extra A files: `A_13_before_ekf.txt`, `A_14_before_sensors.txt`,
-  `A_15_after_diagnostics.txt`, `A_16_after_launch.txt`,
+- Capture notes (no WARN text in this build): `A_13_before_ekf.txt`,
+  `A_14_before_sensors.txt`
+- Other A files: `A_15_after_diagnostics.txt`, `A_16_after_launch.txt`,
   `A_17_localization_rviz.png`, `A_18_after_tf_extra.pdf`
 - Module B: `B_video_*`, `B_manual_override*`, `B_watchdog*`
 - Module C: `C_server_*`, `C_commander_*`, `C_footprint_*`, `C_pose_topic.txt`,

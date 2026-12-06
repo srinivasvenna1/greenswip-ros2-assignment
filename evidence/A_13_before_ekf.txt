@@ -1,0 +1,10 @@
+# Before-fix EKF terminal capture (ROS 2 Jazzy, robot_localization 3.8.4).
+# Command:
+#   ros2 run robot_localization ekf_node --ros-args \
+#     -r __node:=ekf_filter_node --params-file original/ekf_buggy.yaml
+# Result: no WARN or ERROR text was printed while running the buggy config.
+# The same result was re-checked with print_diagnostics: true; /diagnostics
+# stayed at level 0 ("appears to be functioning properly").
+# The measurable symptoms are therefore used as the before evidence:
+#   A_05_before_jitter.txt      30 Hz output, max step 0.0375 m, heading stuck
+#   A_09_before_view_frames.*   no imu_link in the TF tree

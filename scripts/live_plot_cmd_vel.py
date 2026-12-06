@@ -50,17 +50,20 @@ class CmdVelRecorder(Node):
 
 
 def draw(rec, fig, ax1, ax2):
+    # Snapshot the lists so the ROS spin thread cannot mutate them mid-draw.
+    ts, lin, ang = list(rec.ts), list(rec.lin), list(rec.ang)
+    override = list(rec.override)
     ax1.clear()
     ax2.clear()
-    if rec.ts:
-        ax1.plot(rec.ts, rec.lin, color='tab:blue', lw=1.2, label='linear.x')
-        ax2.plot(rec.ts, rec.ang, color='tab:orange', lw=1.2, label='angular.z')
+    if ts:
+        ax1.plot(ts, lin, color='tab:blue', lw=1.2, label='linear.x')
+        ax2.plot(ts, ang, color='tab:orange', lw=1.2, label='angular.z')
     ax1.axhline(0.5, color='gray', ls='--', lw=0.8)
     ax1.axhline(0.0, color='black', lw=0.6)
     ax2.axhline(0.416667, color='gray', ls='--', lw=0.8)
     ax2.axhline(-0.416667, color='gray', ls='--', lw=0.8)
     ax2.axhline(0.0, color='black', lw=0.6)
-    for t, on in rec.override:
+    for t, on in override:
         color = 'tab:red' if on else 'tab:green'
         ax1.axvline(t, color=color, ls='--', lw=1.0)
         ax2.axvline(t, color=color, ls='--', lw=1.0)
@@ -72,7 +75,6 @@ def draw(rec, fig, ax1, ax2):
     ax1.grid(True, alpha=0.3)
     ax2.grid(True, alpha=0.3)
     ax1.set_title('Module B - live /cmd_vel (red=override ON, green=OFF)')
-    fig.tight_layout()
 
 
 def main():

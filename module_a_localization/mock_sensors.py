@@ -11,9 +11,13 @@
 #
 #   Also note: IMU messages are labelled frame_id 'imu_link', but this node
 #   does not publish an imu_link TF. The launch file adds that static transform.
+#
+#   The only modification is graceful Ctrl-C handling in main(); the sensor
+#   data published by MockSensorPublisher is unchanged.
 # ---------------------------------------------------------------------------
 import math
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import Imu
@@ -69,9 +73,22 @@ class MockSensorPublisher(Node):
 def main():
     rclpy.init()
     node = MockSensorPublisher()
-    rclpy.spin(node)
-    node.destroy_node()
-    rclpy.shutdown()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        # SIGINT can be delivered again while tearing down; do not let that
+        # turn a clean Ctrl-C into a traceback.
+        try:
+            node.destroy_node()
+        except (KeyboardInterrupt, ExternalShutdownException):
+            pass
+        try:
+            if rclpy.ok():
+                rclpy.shutdown()
+        except (KeyboardInterrupt, ExternalShutdownException):
+            pass
 
 
 if __name__ == '__main__':

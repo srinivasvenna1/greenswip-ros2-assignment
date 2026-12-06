@@ -1,3 +1,17 @@
-.vscode/browse.vc.db
-.vscode/browse.vc.db
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Editor / IDE
 .vscode/
+
+# ROS 2 build artefacts
+build/
+install/
+log/
+.ros/
+
+# view_frames exports generated in the repository root
+frames_*.gv
+frames_*.pdf

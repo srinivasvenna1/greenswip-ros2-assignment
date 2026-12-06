@@ -61,12 +61,15 @@ ros2_assignment/
 
 ### Problem and root causes
 
-1. `sensor_timeout: 0.01` was shorter than the 50 ms sensor period, so the filter
-   kept timing out and produced jittery 30 Hz output.
+1. `frequency: 30.0` forced a 30 Hz output from 20 Hz sensors, and
+   `sensor_timeout: 0.01` was below the 50 ms sensor period, which is unsafe
+   for this update rate. The output showed position jumps (max step 0.0375 m)
+   instead of the smooth 0.0201 m step at 20 Hz.
 2. `/wheel/odom` contains an invalid all-zero orientation quaternion, so fusing
-   odometry yaw pinned the heading at zero.
-3. The TF tree had no `imu_link`, so IMU yaw-rate data could not be transformed
-   into the filter frame (measured ~0.11 rad/s instead of 0.2 rad/s).
+   odometry yaw pinned the heading at zero (yaw change -0.001161 rad over 10 s).
+3. The TF tree had no `imu_link`, so `/imu/data` (`vyaw = 0.2 rad/s`) could not
+   be transformed into the filter frame. After adding the static transform the
+   filter turned at 0.200000 rad/s.
 
 ### Fix
 
@@ -98,7 +101,7 @@ rviz2 -d module_a_localization/rviz/localization.rviz
 | Position jitter RMS 2nd diff x | 0.033845 | 0.000162 |
 | Position jitter RMS 2nd diff y | 0.012161 | 0.000143 |
 | Yaw change over 10 s | -0.001161 rad (stuck) | 1.999997 rad |
-| Mean yaw rate | noisy (heading stuck) | 0.200000 rad/s |
+| Mean yaw rate | -0.412 +/- 0.729 rad/s (heading stuck) | 0.200000 rad/s |
 | TF tree | missing `imu_link` | complete |
 | Diagnostics | not reported | all OK |
 
@@ -124,12 +127,16 @@ plus `A_13_before_ekf.txt`, `A_14_before_sensors.txt`,
 `A_15_after_diagnostics.txt`, `A_16_after_launch.txt`,
 `A_18_after_tf_extra.pdf`.
 
-> The usual zero-covariance/TF warnings do not appear in this Jazzy build, so
-> the diagnosis uses quantitative jitter, yaw, TF-tree, and diagnostic evidence.
+> The usual zero-covariance/TF warnings do not appear in this Jazzy build, even
+> with `print_diagnostics: true`, so there is no warning string to quote.
+> `A_13`/`A_14` are the capture notes for those before-fix terminal runs; the
+> diagnosis uses quantitative jitter, yaw, TF-tree, and diagnostic evidence.
 
 ---
 
 ## Module B - vision control
+
+Completed file: `vision_control.py` (the provided `vision_control_starter.py`).
 
 ### Design
 
@@ -139,7 +146,9 @@ plus `A_13_before_ekf.txt`, `A_14_before_sensors.txt`,
 - Deadband `|error| < 0.05` -> exactly `0.0` angular.
 - Low-pass smoothing `alpha = 0.3`; turn slowdown with a minimum speed ratio.
 - Clamps: `linear.x` in `[0, 0.5]`; `angular.z` in `[-0.4167, 0.4167]`, where
-  `0.4167 = min(0.8, 0.5/1.2)` respects the 1.2 m minimum turning radius.
+  `0.4167 = min(0.8, 0.5/1.2)` keeps the full-speed arc within the 1.2 m
+  minimum turning radius. The base Ackermann controller clips steering at
+  lower speeds, where the same yaw request implies a tighter arc.
 - `/manual_override True` publishes an explicit zero immediately and disables
   autonomy until `False`.
 - A separate 20 Hz watchdog publishes zero if no frame is processed for 0.3 s
@@ -225,6 +234,9 @@ plus a matching `.txt` CSV. The older log-derived plots can be rebuilt with
 
 ## Module C - Nav2 configuration and waypoint mission
 
+Completed config: `config/nav2_params.yaml` (the provided
+`nav2_params_snippet.yaml`).
+
 ### Configuration
 
 - Controller `nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController`
@@ -255,6 +267,8 @@ completed by a one-shot timer, which yields to the executor without blocking.
 
 ### Run
 
+Start the visualizer before the commander: the mock mission lasts about 7.5 s.
+
 Terminal 1:
 
 ```bash
@@ -264,7 +278,20 @@ python3 mock_nav2_server.py --ros-args \
   -p params_file:="$PWD/config/nav2_params.yaml"
 ```
 
-Terminal 2:
+Terminal 2 (from the repository root) - static frame for RViz2:
+
+```bash
+ros2 run tf2_ros static_transform_publisher \
+  --x 0 --y 0 --z 0 --frame-id map --child-frame-id base_link
+```
+
+Terminal 3 (from the repository root) - footprint and waypoints:
+
+```bash
+rviz2 -d module_c_nav2/rviz/footprint.rviz
+```
+
+Terminal 4 (after RViz2 is ready) - mission:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -276,14 +303,6 @@ Pause/abort from another terminal:
 
 ```bash
 ros2 topic pub --once /pause_nav std_msgs/msg/Bool "{data: true}"
-```
-
-Footprint visualization:
-
-```bash
-ros2 run tf2_ros static_transform_publisher \
-  --x 0 --y 0 --z 0 --frame-id map --child-frame-id base_link
-rviz2 -d module_c_nav2/rviz/footprint.rviz
 ```
 
 ### Result

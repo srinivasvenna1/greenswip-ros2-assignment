@@ -65,8 +65,10 @@ class VisionControlNode(Node):
         publish_rate = float(self.get_parameter('publish_rate').value)
         watchdog_rate = float(self.get_parameter('watchdog_rate').value)
 
-        # CHANGED FROM ORIGINAL: cap yaw rate so the commanded arc never gets
-        # tighter than the vehicle's minimum turning radius (v / r).
+        # CHANGED FROM ORIGINAL: cap yaw rate so that at full speed the
+        # requested arc (v / w) is no tighter than the 1.2 m minimum turning
+        # radius. At lower speeds the base Ackermann controller clips steering
+        # to the same radius.
         self.max_angular_effective = min(
             self.max_angular_vel,
             self.max_linear_vel / self.min_turn_radius,
@@ -96,7 +98,9 @@ class VisionControlNode(Node):
         self.lock = threading.Lock()
         self.manual_override = False
         self.video_ended = False
-        self.last_frame_time_ns = None
+        # Start the watchdog clock now, so if no frame ever arrives the node
+        # still publishes a zero command after watchdog_timeout.
+        self.last_frame_time_ns = self.get_clock().now().nanoseconds
         self.last_watchdog_warn_ns = 0
         self.smoothed_linear = 0.0
         self.smoothed_angular = 0.0

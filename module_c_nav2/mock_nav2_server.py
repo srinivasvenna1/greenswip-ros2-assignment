@@ -5,12 +5,13 @@
 #   2. Added the `_sleep()` helper (see below).
 #   3. In execute_callback, replaced blocking `time.sleep(0.1)` with
 #      `await self._sleep(0.1)`.
-#   Everything else is unchanged.
+#   4. main() now handles Ctrl-C cleanly instead of printing a traceback.
 # ---------------------------------------------------------------------------
 import ast
 import yaml
 import rclpy
 import rclpy.task
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from nav2_msgs.action import FollowWaypoints
@@ -128,9 +129,22 @@ class MockNav2Server(Node):
 def main():
     rclpy.init()
     node = MockNav2Server()
-    rclpy.spin(node)
-    node.destroy_node()
-    rclpy.shutdown()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        # SIGINT can be delivered again while tearing down; do not let that
+        # turn a clean Ctrl-C into a traceback.
+        try:
+            node.destroy_node()
+        except (KeyboardInterrupt, ExternalShutdownException):
+            pass
+        try:
+            if rclpy.ok():
+                rclpy.shutdown()
+        except (KeyboardInterrupt, ExternalShutdownException):
+            pass
 
 
 if __name__ == '__main__':

@@ -1,0 +1,8 @@
+# Before-fix sensor terminal capture.
+# Command:
+#   python3 module_a_localization/mock_sensors.py
+# Result: the provided mock publishes /wheel/odom and /imu/data silently at
+# 20 Hz; it prints no terminal warnings. The injected bugs are in the message
+# data and TF tree, not in this node:
+#   /wheel/odom orientation is an all-zero quaternion
+#   /imu/data frame_id is 'imu_link', but no imu_link TF is published

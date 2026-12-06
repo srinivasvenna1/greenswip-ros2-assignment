@@ -56,37 +56,40 @@ class WaypointCommander(BasicNavigator):
 def main():
     rclpy.init()
     navigator = WaypointCommander()
-    waypoints = [make_pose(navigator, x, y, yaw) for x, y, yaw in WAYPOINTS]
+    try:
+        waypoints = [make_pose(navigator, x, y, yaw) for x, y, yaw in WAYPOINTS]
 
-    navigator.get_logger().info(
-        'Sending %d waypoints: %s' % (len(waypoints), WAYPOINTS))
-    if not navigator.followWaypoints(waypoints):
-        navigator.get_logger().error('The waypoint goal was rejected.')
+        navigator.get_logger().info(
+            'Sending %d waypoints: %s' % (len(waypoints), WAYPOINTS))
+        if not navigator.followWaypoints(waypoints):
+            navigator.get_logger().error('The waypoint goal was rejected.')
+            return
+
+        # CHANGED FROM ORIGINAL: main loop. cancelTask() runs here on the main
+        # thread, which avoids nesting executor spins inside a callback.
+        while not navigator.isTaskComplete():
+            if navigator.pause_requested and not navigator.cancel_sent:
+                navigator.cancel_sent = True
+                navigator.cancelTask()
+            time.sleep(0.05)
+
+        result = navigator.getResult()
+        if result == TaskResult.SUCCEEDED:
+            navigator.get_logger().info(
+                'Mission succeeded: all %d waypoints reached.' % len(waypoints))
+        elif result == TaskResult.CANCELED:
+            navigator.get_logger().warn('Mission canceled by /pause_nav.')
+        else:
+            navigator.get_logger().error(
+                'Mission failed with result: %s' % result)
+    except KeyboardInterrupt:
+        if not navigator.isTaskComplete():
+            navigator.cancelTask()
+        navigator.get_logger().warn('Interrupted by user; mission canceled.')
+    finally:
         navigator.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
-        return
-
-    # CHANGED FROM ORIGINAL: main loop. cancelTask() runs here on the main
-    # thread, which avoids nesting executor spins inside a callback.
-    while not navigator.isTaskComplete():
-        if navigator.pause_requested and not navigator.cancel_sent:
-            navigator.cancel_sent = True
-            navigator.cancelTask()
-        time.sleep(0.05)
-
-    result = navigator.getResult()
-    if result == TaskResult.SUCCEEDED:
-        navigator.get_logger().info(
-            'Mission succeeded: all %d waypoints reached.' % len(waypoints))
-    elif result == TaskResult.CANCELED:
-        navigator.get_logger().warn('Mission canceled by /pause_nav.')
-    else:
-        navigator.get_logger().error('Mission failed with result: %s' % result)
-
-    navigator.destroy_node()
-    if rclpy.ok():
-        rclpy.shutdown()
 
 
 if __name__ == '__main__':
